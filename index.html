@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Julián Salazar — Fotografía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f2ec;
+      --cream: #e8e2d6;
+      --accent: #c5a76b;
+      --gray: #6b6458;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 6vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 30%, #1a1610 0%, var(--black) 70%);
+    }
+
+    .hero-line {
+      position: absolute;
+      top: 0; left: 6vw;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent 0%, var(--accent) 40%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.6rem, 1vw, 0.75rem);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.3s;
+    }
+
+    .hero-name {
+      font-size: clamp(3.5rem, 10vw, 11rem);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.6s;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-tagline {
+      margin-top: 2.5rem;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      font-style: italic;
+      color: var(--cream);
+      max-width: 520px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.9s;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      right: 6vw;
+      bottom: 6vw;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      writing-mode: vertical-rl;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards 1.5s;
+    }
+
+    .hero-scroll::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: lineGrow 1.5s ease forwards 2s;
+      transform-origin: top;
+      transform: scaleY(0);
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      padding: 12vw 6vw;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 6vw;
+      align-items: start;
+    }
+
+    .about-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-top: 0.5rem;
+    }
+
+    .about-text {
+      font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--cream);
+    }
+
+    .about-text strong {
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .about-divider {
+      grid-column: 1 / -1;
+      height: 1px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      opacity: 0.3;
+    }
+
+    /* ── GALLERY ── */
+    .gallery-header {
+      padding: 4vw 6vw 3vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .gallery-title {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--white);
+    }
+
+    .gallery-count {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+    }
+
+    /* Masonry grid */
+    .gallery {
+      padding: 0 4vw 8vw;
+      columns: 2;
+      column-gap: 1.5vw;
+    }
+
+    @media (min-width: 900px) {
+      .gallery { columns: 3; }
+    }
+
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 1.5vw;
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  filter 0.5s ease;
+      filter: brightness(0.9) contrast(1.05);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.04);
+      filter: brightness(1) contrast(1.08);
+    }
+
+    .gallery-item-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.2rem;
+    }
+
+    .gallery-item:hover .gallery-item-overlay {
+      opacity: 1;
+    }
+
+    .gallery-item-caption {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream);
+      opacity: 0.8;
+    }
+
+    /* Large items */
+    .gallery-item.wide {
+      column-span: all;
+      max-width: 70%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      cursor: zoom-out;
+    }
+
+    .lightbox.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      transform: scale(0.95);
+      transition: transform 0.4s ease;
+    }
+
+    .lightbox.active img {
+      transform: scale(1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gray);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .lightbox-close:hover { color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 5vw 6vw;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .footer-name {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      align-items: flex-end;
+    }
+
+    .footer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-decoration: none;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-links a::before {
+      content: '→';
+      font-size: 0.8rem;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.2);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes lineGrow {
+      to { transform: scaleY(1); }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .about {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .gallery { columns: 1; }
+      .gallery-item.wide { max-width: 100%; }
+      .footer-top { flex-direction: column; align-items: flex-start; }
+      .footer-links { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+    <p class="hero-eyebrow">Portafolio fotográfico · Colombia</p>
+    <h1 class="hero-name">
+      Julián<br><em>Salazar</em>
+    </h1>
+    <p class="hero-tagline">
+      Paisaje · Retrato social · Arte urbano<br>
+      Capturando la belleza en lo cotidiano.
+    </p>
+    <div class="hero-scroll">Scroll</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about">
+    <div class="about-divider"></div>
+    <p class="about-label reveal">Sobre mí</p>
+    <p class="about-text reveal">
+      Soy <strong>Julián Andrés Salazar Belilla</strong>, fotógrafo apasionado por el
+      paisaje y el retrato social. Me inspira la <strong>naturaleza</strong>, el
+      <strong>arte graffiti</strong> y los animales. Encuentro belleza en los rincones
+      inesperados de la vida urbana y natural.
+    </p>
+    <div class="about-divider"></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section>
+    <div class="gallery-header">
+      <h2 class="gallery-title reveal">Galería</h2>
+      <span class="gallery-count reveal">07 fotografías</span>
+    </div>
+
+    <div class="gallery">
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto1.jpg')">
+        <img src="images/foto1.jpg" alt="Fuente de hada — escultura en jardín de montaña" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">Hada · Jardín</span>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto7.jpg')">
+        <img src="images/foto7.jpg" alt="Gato en el sol" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">Luz de tarde</span>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto2.jpg')">
+        <img src="images/foto2.jpg" alt="Torre de iglesia entre cables" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">Arquitectura urbana</span>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto3.jpg')">
+        <img src="images/foto3.jpg" alt="Estatua religiosa" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">Fe · Retrato</span>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto4.jpg')">
+        <img src="images/foto4.jpg" alt="Mensaje en asiento de bus" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">Amor en tránsito</span>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto5.jpg')">
+        <img src="images/foto5.jpg" alt="Marcha estudiantil" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">Voces · Social</span>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" onclick="openLightbox('images/foto6.jpg')">
+        <img src="images/foto6.jpg" alt="Calle tomada — perspectiva baja" loading="lazy" />
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-caption">La ciudad · Perspectiva</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">✕ Cerrar</span>
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <p class="footer-name">Julián<br><em>Salazar</em></p>
+      <div class="footer-links">
+        <a href="https://instagram.com/juxhan_" target="_blank" rel="noopener">Instagram · @juxhan_</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Julián Andrés Salazar Belilla</span>
+      <span>Fotografía · Colombia</span>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Lightbox
+    function openLightbox(src) {
+      const lb = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      img.src = src;
+      lb.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
